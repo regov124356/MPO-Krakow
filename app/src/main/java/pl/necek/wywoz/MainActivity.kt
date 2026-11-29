@@ -90,6 +90,7 @@ class MainActivity : Activity() {
         hideSystemBars()
         render()
         updateUpdateButton()
+        maybeCheckUpdate(true)
         askNotificationPermission()
         handler.removeCallbacks(tick)
         handler.post(tick)
