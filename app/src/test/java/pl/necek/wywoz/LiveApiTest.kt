@@ -5,8 +5,20 @@ import org.apache.pdfbox.text.PDFTextStripper
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import java.io.File
 
 class LiveApiTest {
+
+    @Test
+    fun printsCertificateChain() {
+        assumeTrue(System.getenv("LIVE_API") == "1")
+        val process = ProcessBuilder("bash", File("src/test/resources/certs.sh").absolutePath)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().readText()
+        process.waitFor()
+        println("----- CERTYFIKATY -----\n$output\n-----------------------")
+    }
 
     @Test
     fun downloadsAndParsesRealSchedule() {
