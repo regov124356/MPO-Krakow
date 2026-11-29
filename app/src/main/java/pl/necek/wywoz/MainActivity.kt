@@ -148,7 +148,10 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         footer.addView(updateButton)
-        footer.addView(flatButton("Odśwież") { refresh(true) })
+        footer.addView(flatButton("Odśwież") {
+            refresh(true)
+            maybeCheckUpdate(true)
+        })
         footer.addView(flatButton("Zmień adres") { startActivity(Intent(this, SetupActivity::class.java)) })
 
         root.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -342,9 +345,10 @@ class MainActivity : Activity() {
         updateButton.visibility = if (latest > Updates.current) View.VISIBLE else View.GONE
     }
 
-    private fun maybeCheckUpdate() {
+    private fun maybeCheckUpdate(force: Boolean = false) {
         val now = System.currentTimeMillis()
-        if (checkingUpdate || now - store.lastUpdateCheck < Updates.CHECK_MS || now - lastUpdateAttempt < RETRY_MS) return
+        if (checkingUpdate) return
+        if (!force && (now - store.lastUpdateCheck < Updates.CHECK_MS || now - lastUpdateAttempt < RETRY_MS)) return
         checkingUpdate = true
         lastUpdateAttempt = now
         Thread {
