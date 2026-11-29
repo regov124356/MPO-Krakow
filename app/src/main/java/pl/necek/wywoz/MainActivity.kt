@@ -1,11 +1,13 @@
 package pl.necek.wywoz
 
+import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Typeface
 import android.os.Build
@@ -17,6 +19,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -37,6 +40,9 @@ class MainActivity : Activity() {
     private lateinit var clockView: TextView
     private lateinit var content: LinearLayout
     private lateinit var statusView: TextView
+    private lateinit var updateButton: Button
+    private var checkingUpdate = false
+    private var lastUpdateAttempt = 0L
     private var schedule: Schedule? = null
     private var shownNumberId: String? = null
     private var loading = false
@@ -50,6 +56,7 @@ class MainActivity : Activity() {
             if (LocalDate.now() != renderedDay) render() else updateClock()
             val s = schedule
             if (s == null || System.currentTimeMillis() - s.fetchedAt > REFRESH_MS) refresh(false)
+            maybeCheckUpdate()
             handler.postDelayed(this, 60_000 - System.currentTimeMillis() % 60_000 + 200)
         }
     }
@@ -60,6 +67,7 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         store = Store(this)
         setContentView(buildLayout())
+        runCatching { Updates.schedule(this) }
     }
 
     override fun onResume() {
@@ -81,6 +89,8 @@ class MainActivity : Activity() {
         schedule = store.loadSchedule()
         hideSystemBars()
         render()
+        updateUpdateButton()
+        askNotificationPermission()
         handler.removeCallbacks(tick)
         handler.post(tick)
     }
@@ -132,6 +142,12 @@ class MainActivity : Activity() {
             true
         }
         footer.addView(statusView, LinearLayout.LayoutParams(0, WRAP, 1f))
+        updateButton = flatButton("") { Updates.openDownload(this) }.apply {
+            setTextColor(ACCENT)
+            typeface = Typeface.DEFAULT_BOLD
+            visibility = View.GONE
+        }
+        footer.addView(updateButton)
         footer.addView(flatButton("Odśwież") { refresh(true) })
         footer.addView(flatButton("Zmień adres") { startActivity(Intent(this, SetupActivity::class.java)) })
 
@@ -311,12 +327,40 @@ class MainActivity : Activity() {
 
     private fun updateStatus() {
         val time = schedule?.let { stamp.format(Instant.ofEpochMilli(it.fetchedAt).atZone(ZoneId.systemDefault())) }
-        statusView.text = when {
+        val main = when {
             loading -> "Pobieram harmonogram…"
             lastError != null -> listOfNotNull("Błąd: $lastError", time?.let { "dane z $it" }).joinToString(" · ")
             time != null -> "Zaktualizowano $time"
-            else -> ""
+            else -> null
         }
+        statusView.text = listOfNotNull(main, "wersja ${Updates.current}").joinToString(" · ")
+    }
+
+    private fun updateUpdateButton() {
+        val latest = store.latestVersion
+        updateButton.text = "Zaktualizuj do wersji $latest"
+        updateButton.visibility = if (latest > Updates.current) View.VISIBLE else View.GONE
+    }
+
+    private fun maybeCheckUpdate() {
+        val now = System.currentTimeMillis()
+        if (checkingUpdate || now - store.lastUpdateCheck < Updates.CHECK_MS || now - lastUpdateAttempt < RETRY_MS) return
+        checkingUpdate = true
+        lastUpdateAttempt = now
+        Thread {
+            Updates.check(applicationContext)
+            runOnUiThread {
+                checkingUpdate = false
+                if (!isDestroyed) updateUpdateButton()
+            }
+        }.start()
+    }
+
+    private fun askNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33 || store.askedNotifications) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        store.askedNotifications = true
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 
     private fun showRaw() {

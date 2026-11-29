@@ -48,6 +48,22 @@ class Store(context: Context) {
         })
     }.getOrNull()
 
+    var latestVersion: Int
+        get() = prefs.getInt("latestVersion", 0)
+        set(value) = prefs.edit().putInt("latestVersion", value).apply()
+
+    var notifiedVersion: Int
+        get() = prefs.getInt("notifiedVersion", 0)
+        set(value) = prefs.edit().putInt("notifiedVersion", value).apply()
+
+    var lastUpdateCheck: Long
+        get() = prefs.getLong("lastUpdateCheck", 0L)
+        set(value) = prefs.edit().putLong("lastUpdateCheck", value).apply()
+
+    var askedNotifications: Boolean
+        get() = prefs.getBoolean("askedNotifications", false)
+        set(value) = prefs.edit().putBoolean("askedNotifications", value).apply()
+
     var rawText: String?
         get() = if (rawFile.exists()) rawFile.readText() else null
         set(value) {

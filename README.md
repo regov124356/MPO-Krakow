@@ -24,6 +24,12 @@ Przy pierwszym buildzie workflow sam dodaje Gradle wrapper do repo. Dodatkowo po
 
 Własny adres w teście na żywo: zmienne `TEST_STREET` i `TEST_NUMBER` (np. `Romanowicza` i `1 DM`).
 
+## Aktualizacje
+
+Numer wersji jest w `version.txt`. Apka raz dziennie sprawdza ten plik na GitHubie i gdy jest wyższy niż jej wersja, pokazuje przycisk „Zaktualizuj” i powiadomienie z linkiem do APK. Po zmianach w apce zwiększ liczbę w `version.txt`.
+
+APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje instalują się na poprzednią bez odinstalowywania.
+
 ## Instalacja na tablecie
 
 Skopiuj APK na tablet, otwórz go i zezwól na instalację z nieznanych źródeł. Przy pierwszym uruchomieniu wybierz ulicę i numer.

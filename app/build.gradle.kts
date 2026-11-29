@@ -1,9 +1,16 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Base64
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+}
+
+val appVersion = rootProject.file("version.txt").readText().trim().toInt()
+val signingStore = layout.buildDirectory.file("signing/wywoz.p12").get().asFile.apply {
+    parentFile.mkdirs()
+    writeBytes(Base64.getMimeDecoder().decode(file("signing.b64").readText()))
 }
 
 android {
@@ -14,8 +21,22 @@ android {
         applicationId = "pl.necek.wywoz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersion
+        versionName = appVersion.toString()
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = signingStore
+            storePassword = "wywoz-debug"
+            keyAlias = "wywoz"
+            keyPassword = "wywoz-debug"
+            storeType = "pkcs12"
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
