@@ -34,6 +34,12 @@ APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje i
 
 Skopiuj APK na tablet, otwórz go i zezwól na instalację z nieznanych źródeł. Przy pierwszym uruchomieniu wybierz ulicę i numer.
 
+## iPhone (web app)
+
+Folder `docs/` to ta sama apka jako strona internetowa, publikowana przez GitHub Pages: https://regov124356.github.io/MPO-Krakow/
+
+Na iPhonie otwórz ją w Safari, potem Udostępnij > Do ekranu początkowego. Działa na pełnym ekranie, z ikoną, także offline (z zapisanym harmonogramem). Aktualizuje się sama. PDF jest odczytywany przez pdf.js ładowany z jsDelivr.
+
 ## Obsługa
 
 - **Odśwież**: pobiera harmonogram od nowa

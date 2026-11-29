@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wywóz">
+<title>Wywóz śmieci</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABs0lEQVR42u3dwQ2CQBCG0R9jPdgEFGJjWAhV0JF3w4EEou7se2djovkyq6PiMC5TYM/NU4A4EAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAH4gBxIA7EgTgQB+JAHIgDcSAOEAfiQByIA3EgDsSBOBAH4gBxIA5OuPfzULfnesn9PF6zyYFjBcSBOBAH4uCHhnGZPAukzJ7jqo3FlzW3IHGsIA7EgTgQB+JAHIiD2JBiciAOSMHvkP7tRy2tf9vU5EAciANxII6WX/cV+O2TyYE4iN/KHpvwH6uR8zcwOXCsgDgQB+JAHIij7XVkjUtDmRyIA3EgDsSBOBAH4kAciCOWpOn1yvkmB+JAHIgDcSAOxIE4EAfiiCVpev1jUZMDcSAOxIE4EAdxYfx0cDVjb2VxrCCOWJI6U0wOxIE4EAfiIJZgmByIA3EgDhAH4kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB5W8AdZiJnpygghXAAAAAElFTkSuQmCC">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="titles">
+    <div id="date"></div>
+    <div id="address"></div>
+  </div>
+  <div id="clock"></div>
+</header>
+<main id="content"></main>
+<footer>
+  <span id="status"></span>
+  <button id="refresh" type="button">Odśwież</button>
+  <button id="change" type="button">Zmień adres</button>
+</footer>
+<section id="setup" hidden>
+  <h1>Adres odbioru odpadów</h1>
+  <p class="muted">Wybierz ulicę i numer tak jak w wyszukiwarce MPO Kraków.</p>
+  <input id="street" type="search" placeholder="Ulica" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+  <div id="matches"></div>
+  <label class="muted" for="number">Numer</label>
+  <select id="number" disabled></select>
+  <p id="setup-status" class="muted"></p>
+  <button id="save" class="primary" type="button" disabled>Zapisz</button>
+  <button id="cancel" type="button">Anuluj</button>
+</section>
+<script type="module" src="app.js"></script>
+</body>
+</html>

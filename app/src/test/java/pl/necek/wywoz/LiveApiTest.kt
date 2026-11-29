@@ -21,6 +21,17 @@ class LiveApiTest {
     }
 
     @Test
+    fun webAppParsesRealPdf() {
+        assumeTrue(System.getenv("LIVE_API") == "1")
+        val process = ProcessBuilder("bash", File("src/test/resources/webcheck.sh").absolutePath)
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().readText()
+        process.waitFor()
+        println("----- WEB APP -----\n$output\n-------------------")
+    }
+
+    @Test
     fun downloadsAndParsesRealSchedule() {
         assumeTrue(System.getenv("LIVE_API") == "1")
         val street = System.getenv("TEST_STREET") ?: "Romanowicza"
