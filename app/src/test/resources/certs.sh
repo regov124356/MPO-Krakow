@@ -17,3 +17,10 @@ for level in 1 2 3; do
 done
 echo "== certificates sent by server =="
 cat /tmp/sent.pem
+echo "== CORS =="
+for origin in https://regov124356.github.io https://harmonogram.mpo.krakow.pl; do
+  echo "-- origin $origin, POST streets"
+  curl -s -m 20 -D - -o /dev/null -X POST -H "Origin: $origin" --data "token=OkkxhC6b9etJBAq7WTHJ0LhIglO18sip" https://kiedywywoz.pl/API/harmo_img/ | grep -i -E "^HTTP|access-control"
+  echo "-- origin $origin, OPTIONS preflight"
+  curl -s -m 20 -D - -o /dev/null -X OPTIONS -H "Origin: $origin" -H "Access-Control-Request-Method: POST" https://kiedywywoz.pl/API/harmo_img/ | grep -i -E "^HTTP|access-control"
+done
