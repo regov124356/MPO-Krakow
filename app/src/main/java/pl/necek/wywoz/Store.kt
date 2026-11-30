@@ -60,6 +60,14 @@ class Store(context: Context) {
         get() = prefs.getLong("lastUpdateCheck", 0L)
         set(value) = prefs.edit().putLong("lastUpdateCheck", value).apply()
 
+    var reminderEnabled: Boolean
+        get() = prefs.getBoolean("reminderEnabled", true)
+        set(value) = prefs.edit().putBoolean("reminderEnabled", value).apply()
+
+    var reminderMinutes: Int
+        get() = prefs.getInt("reminderMinutes", 19 * 60)
+        set(value) = prefs.edit().putInt("reminderMinutes", value).apply()
+
     var askedNotifications: Boolean
         get() = prefs.getBoolean("askedNotifications", false)
         set(value) = prefs.edit().putBoolean("askedNotifications", value).apply()

@@ -44,4 +44,5 @@ Na iPhonie otwórz ją w Safari, potem Udostępnij > Do ekranu początkowego. Dz
 
 - **Odśwież**: pobiera harmonogram od nowa
 - **Zmień adres**: wybór innej ulicy i numeru
+- **Przypomnienie**: powiadomienie dzień przed odbiorem o wybranej godzinie (domyślnie 19:00), można wyłączyć
 - przytrzymanie paska stanu na dole: pokazuje tekst odczytany z PDF (przydatne, gdy daty się nie wczytują)

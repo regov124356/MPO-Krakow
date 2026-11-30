@@ -3,9 +3,11 @@ package pl.necek.wywoz
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.TimePickerDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -41,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var statusView: TextView
     private lateinit var updateButton: Button
+    private lateinit var reminderButton: Button
     private var checkingUpdate = false
     private var lastUpdateAttempt = 0L
     private var schedule: Schedule? = null
@@ -68,6 +71,7 @@ class MainActivity : Activity() {
         store = Store(this)
         setContentView(buildLayout())
         runCatching { Updates.schedule(this) }
+        runCatching { Reminder.schedule(this) }
     }
 
     override fun onResume() {
@@ -149,6 +153,8 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         footer.addView(updateButton)
+        reminderButton = flatButton(reminderLabel()) { pickReminder() }
+        footer.addView(reminderButton)
         footer.addView(flatButton("Odśwież") {
             refresh(true)
             maybeCheckUpdate(true)
@@ -359,6 +365,28 @@ class MainActivity : Activity() {
                 if (!isDestroyed) updateUpdateButton()
             }
         }.start()
+    }
+
+    private fun reminderLabel(): String {
+        val m = store.reminderMinutes
+        return if (store.reminderEnabled) String.format(Locale.ROOT, "Przypomnienie %02d:%02d", m / 60, m % 60) else "Przypomnienie wył."
+    }
+
+    private fun pickReminder() {
+        val m = store.reminderMinutes
+        TimePickerDialog(this, { _, hour, minute ->
+            store.reminderEnabled = true
+            store.reminderMinutes = hour * 60 + minute
+            Reminder.schedule(this)
+            reminderButton.text = reminderLabel()
+        }, m / 60, m % 60, true).apply {
+            setTitle("Przypomnienie dzień przed odbiorem")
+            setButton(DialogInterface.BUTTON_NEUTRAL, "Wyłącz") { _, _ ->
+                store.reminderEnabled = false
+                Reminder.schedule(this@MainActivity)
+                reminderButton.text = reminderLabel()
+            }
+        }.show()
     }
 
     private fun askNotificationPermission() {
