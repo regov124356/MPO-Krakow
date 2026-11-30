@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -137,29 +138,31 @@ class MainActivity : Activity() {
 
         content = LinearLayout(this)
 
-        val footer = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        statusView = label("", 15f, MUTED).apply {
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
         }
-        statusView = label("", 15f, MUTED)
         statusView.setOnLongClickListener {
             showRaw()
             true
         }
-        footer.addView(statusView, LinearLayout.LayoutParams(0, WRAP, 1f))
+        footer.addView(statusView, LinearLayout.LayoutParams(MATCH, WRAP))
+        val buttons = FlowLayout(this, dp(4))
         updateButton = flatButton("") { Updates.openDownload(this) }.apply {
             setTextColor(ACCENT)
             typeface = Typeface.DEFAULT_BOLD
             visibility = View.GONE
         }
-        footer.addView(updateButton)
+        buttons.addView(updateButton)
         reminderButton = flatButton(reminderLabel()) { pickReminder() }
-        footer.addView(reminderButton)
-        footer.addView(flatButton("Odśwież") {
+        buttons.addView(reminderButton)
+        buttons.addView(flatButton("Odśwież") {
             refresh(true)
             maybeCheckUpdate(true)
         })
-        footer.addView(flatButton("Zmień adres") { startActivity(Intent(this, SetupActivity::class.java)) })
+        buttons.addView(flatButton("Zmień adres") { startActivity(Intent(this, SetupActivity::class.java)) })
+        footer.addView(buttons, LinearLayout.LayoutParams(MATCH, WRAP))
 
         root.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
         root.addView(content, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
