@@ -25,6 +25,7 @@ class SetupActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = Store(this)
+        updateUiScale()
 
         val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         form.addView(label("Adres odbioru odpadów", 30f, TEXT, bold = true))
@@ -34,7 +35,7 @@ class SetupActivity : Activity() {
 
         streetInput = AutoCompleteTextView(this).apply {
             hint = "Ulica"
-            textSize = 22f
+            textSize = scaledText(22f)
             threshold = 1
             setSingleLine(true)
             isEnabled = false
@@ -53,7 +54,7 @@ class SetupActivity : Activity() {
 
         saveButton = Button(this).apply {
             text = "Zapisz"
-            textSize = 20f
+            textSize = scaledText(20f)
             isEnabled = false
         }
         saveButton.setOnClickListener { save() }
@@ -68,7 +69,7 @@ class SetupActivity : Activity() {
             isFillViewport = true
             addView(form)
         }
-        scroll.applySystemInsets(dp(32))
+        scroll.applySystemInsets(px(32))
         setContentView(scroll)
         loadStreets()
     }

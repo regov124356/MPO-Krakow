@@ -70,6 +70,7 @@ class MainActivity : Activity() {
         setupShown = savedInstanceState != null
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         store = Store(this)
+        updateUiScale()
         setContentView(buildLayout())
         runCatching { Updates.schedule(this) }
         runCatching { Reminder.schedule(this) }
@@ -113,7 +114,13 @@ class MainActivity : Activity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        if (store.numberId != null) render()
+        updateUiScale()
+        setContentView(buildLayout())
+        if (store.numberId == null) return
+        addressView.text = store.address
+        hideSystemBars()
+        render()
+        updateUpdateButton()
     }
 
     private fun buildLayout(): View {
@@ -121,7 +128,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BG)
         }
-        root.applySystemInsets(dp(24))
+        root.applySystemInsets(px(24))
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -134,7 +141,7 @@ class MainActivity : Activity() {
         titles.addView(addressView)
         clockView = label("", 64f, TEXT, bold = true)
         header.addView(titles, LinearLayout.LayoutParams(0, WRAP, 1f))
-        header.addView(clockView)
+        header.addView(clockView, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = px(16) })
 
         content = LinearLayout(this)
 
@@ -166,8 +173,8 @@ class MainActivity : Activity() {
 
         root.addView(header, LinearLayout.LayoutParams(MATCH, WRAP))
         root.addView(content, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
-            topMargin = dp(24)
-            bottomMargin = dp(12)
+            topMargin = px(24)
+            bottomMargin = px(12)
         })
         root.addView(footer, LinearLayout.LayoutParams(MATCH, WRAP))
         return root
@@ -254,10 +261,10 @@ class MainActivity : Activity() {
                 addView(hero)
             }
             content.addView(heroScroll, LinearLayout.LayoutParams(0, MATCH, 1f))
-            content.addView(scroll, LinearLayout.LayoutParams(0, MATCH, 1.2f).apply { marginStart = dp(24) })
+            content.addView(scroll, LinearLayout.LayoutParams(0, MATCH, 1.2f).apply { marginStart = px(24) })
         } else {
             content.addView(hero, LinearLayout.LayoutParams(MATCH, WRAP))
-            content.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f).apply { topMargin = dp(24) })
+            content.addView(scroll, LinearLayout.LayoutParams(MATCH, 0, 1f).apply { topMargin = px(24) })
         }
     }
 
@@ -266,18 +273,18 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(32), dp(28), dp(32), dp(28))
-            background = rounded(CARD, dp(24).toFloat())
+            setPadding(px(32), px(28), px(32), px(28))
+            background = rounded(CARD, px(24).toFloat())
         }
         card.addView(label("Najbliższy odbiór", 18f, MUTED))
         card.addView(label(Dates.relative(days), 64f, if (days <= 1) ACCENT else TEXT, bold = true))
         card.addView(label(Dates.full(p.date), 24f, TEXT))
         if (days == 1) {
-            card.addView(label("Wystaw pojemniki dziś wieczorem", 18f, ACCENT).apply { setPadding(0, dp(6), 0, 0) })
+            card.addView(label("Wystaw pojemniki dziś wieczorem", 18f, ACCENT).apply { setPadding(0, px(6), 0, 0) })
         }
-        val chips = FlowLayout(this, dp(12))
-        p.types.forEach { chips.addView(chip(it, 26f, dp(14))) }
-        card.addView(chips, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(18) })
+        val chips = FlowLayout(this, px(12))
+        p.types.forEach { chips.addView(chip(it, 26f, px(14))) }
+        card.addView(chips, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = px(18) })
         return card
     }
 
@@ -286,17 +293,20 @@ class MainActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(20), dp(14), dp(20), dp(14))
-            background = rounded(CARD, dp(16).toFloat())
-            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(10) }
+            setPadding(px(20), px(14), px(20), px(14))
+            background = rounded(CARD, px(16).toFloat())
+            layoutParams = LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = px(10) }
         }
-        val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val left = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            minimumWidth = px(150)
+        }
         left.addView(label(Dates.short(p.date), 22f, TEXT, bold = true))
         left.addView(label(Dates.relative(days), 15f, MUTED))
-        row.addView(left, LinearLayout.LayoutParams(dp(150), WRAP))
-        val chips = FlowLayout(this, dp(8))
-        p.types.forEach { chips.addView(chip(it, 18f, dp(10))) }
-        row.addView(chips, LinearLayout.LayoutParams(0, WRAP, 1f))
+        row.addView(left, LinearLayout.LayoutParams(WRAP, WRAP))
+        val chips = FlowLayout(this, px(8))
+        p.types.forEach { chips.addView(chip(it, 18f, px(10))) }
+        row.addView(chips, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = px(12) })
         return row
     }
 
@@ -304,11 +314,11 @@ class MainActivity : Activity() {
         val bg = WasteStyle.color(type)
         return TextView(this).apply {
             text = type
-            textSize = size
+            textSize = scaledText(size)
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(WasteStyle.textColor(bg))
-            setPadding(pad + dp(6), pad, pad + dp(6), pad)
-            background = rounded(bg, dp(12).toFloat())
+            setPadding(pad + px(6), pad, pad + px(6), pad)
+            background = rounded(bg, px(12).toFloat())
         }
     }
 

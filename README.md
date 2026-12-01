@@ -26,7 +26,7 @@ Własny adres w teście na żywo: zmienne `TEST_STREET` i `TEST_NUMBER` (np. `Ro
 
 ## Aktualizacje
 
-Numer wersji jest w `version.txt`. Apka raz dziennie sprawdza ten plik na GitHubie i gdy jest wyższy niż jej wersja, pokazuje przycisk „Zaktualizuj” i powiadomienie z linkiem do APK. Po zmianach w apce zwiększ liczbę w `version.txt`.
+Numer wersji jest w `version.txt`. Apka sprawdza ten plik na GitHubie przy każdym otwarciu i po „Odśwież”, a w tle raz dziennie. Gdy jest wyższy niż jej wersja, pokazuje przycisk „Zaktualizuj” i powiadomienie z linkiem do APK. Po zmianach w apce zwiększ liczbę w `version.txt`.
 
 APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje instalują się na poprzednią bez odinstalowywania.
 
@@ -34,11 +34,13 @@ APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje i
 
 Skopiuj APK na tablet, otwórz go i zezwól na instalację z nieznanych źródeł. Przy pierwszym uruchomieniu wybierz ulicę i numer.
 
-## iPhone (web app)
+## iPhone, PC i inne (web app)
 
 Folder `docs/` to ta sama apka jako strona internetowa, publikowana przez GitHub Pages: https://regov124356.github.io/MPO-Krakow/
 
 Na iPhonie otwórz ją w Safari, potem Udostępnij > Do ekranu początkowego. Działa na pełnym ekranie, z ikoną, także offline (z zapisanym harmonogramem). Aktualizuje się sama. PDF jest odczytywany przez pdf.js ładowany z jsDelivr.
+
+Ta sama strona działa na komputerze (Chrome, Edge, Firefox, Safari) i na Androidzie w przeglądarce. Układ dopasowuje się do ekranu: telefon, tablet, monitor, pion i poziom.
 
 ## Obsługa
 

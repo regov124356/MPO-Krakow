@@ -20,7 +20,18 @@ val ACCENT = 0xFFFFB300.toInt()
 const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
+var uiScale = 1f
+
 fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+fun Context.px(value: Int): Int = (value * uiScale * resources.displayMetrics.density).toInt()
+
+fun Context.updateUiScale() {
+    val c = resources.configuration
+    uiScale = (minOf(c.screenWidthDp, c.screenHeightDp) / 600f).coerceIn(0.6f, 1.25f)
+}
+
+fun scaledText(size: Float) = maxOf(size * uiScale, minOf(size, 14f))
 
 fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
     setColor(color)
@@ -29,7 +40,7 @@ fun rounded(color: Int, radius: Float) = GradientDrawable().apply {
 
 fun Context.label(value: String, size: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
     text = value
-    textSize = size
+    textSize = scaledText(size)
     setTextColor(color)
     if (bold) typeface = Typeface.DEFAULT_BOLD
 }
@@ -37,7 +48,7 @@ fun Context.label(value: String, size: Float, color: Int, bold: Boolean = false)
 fun Context.flatButton(title: String, onClick: () -> Unit) =
     Button(this, null, android.R.attr.borderlessButtonStyle).apply {
         text = title
-        textSize = 16f
+        textSize = scaledText(16f)
         isAllCaps = false
         setTextColor(TEXT)
         setOnClickListener { onClick() }
