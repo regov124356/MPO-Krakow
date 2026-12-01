@@ -30,20 +30,44 @@ object Reminder {
         val now = LocalDateTime.now()
         var next = now.toLocalDate().atTime(store.reminderMinutes / 60, store.reminderMinutes % 60)
         if (!next.isAfter(now)) next = next.plusDays(1)
-        manager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),
-            pending
-        )
+        val at = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        if (Build.VERSION.SDK_INT < 31 || manager.canScheduleExactAlarms()) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        } else {
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        }
+    }
+
+    fun next(context: Context): Pair<LocalDateTime, Pickup>? {
+        val store = Store(context)
+        if (!store.reminderEnabled) return null
+        val now = LocalDateTime.now()
+        val m = store.reminderMinutes
+        return store.loadSchedule()?.pickups
+            ?.map { it.date.minusDays(1).atTime(m / 60, m % 60) to it }
+            ?.filter { it.first.isAfter(now) }
+            ?.minByOrNull { it.first }
     }
 
     fun notifyTomorrow(context: Context) {
         val tomorrow = LocalDate.now().plusDays(1)
         val pickup = Store(context).loadSchedule()?.pickups?.firstOrNull { it.date == tomorrow } ?: return
+        val types = pickup.types.joinToString(", ")
+        post(context, "Jutro odbiór śmieci", types, "$types\nWystaw pojemniki dziś wieczorem.")
+    }
+
+    fun sendTest(context: Context): Boolean {
+        val pickup = Store(context).loadSchedule()?.pickups?.firstOrNull { !it.date.isBefore(LocalDate.now()) } ?: return false
+        val types = pickup.types.joinToString(", ")
+        return post(context, "Test przypomnienia", types, "$types\nOdbiór: ${Dates.full(pickup.date)}.")
+    }
+
+    private fun post(context: Context, title: String, text: String, long: String): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        ) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        if (!manager.areNotificationsEnabled()) return false
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Przypomnienia o odbiorze", NotificationManager.IMPORTANCE_HIGH)
         )
@@ -51,18 +75,18 @@ object Reminder {
             context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val types = pickup.types.joinToString(", ")
         manager.notify(
             2,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("Jutro odbiór śmieci")
-                .setContentText(types)
-                .setStyle(Notification.BigTextStyle().bigText("$types\nWystaw pojemniki dziś wieczorem."))
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(long))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
         )
+        return true
     }
 }
 

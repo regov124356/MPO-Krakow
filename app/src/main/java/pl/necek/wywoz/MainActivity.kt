@@ -26,6 +26,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -392,14 +393,32 @@ class MainActivity : Activity() {
             store.reminderMinutes = hour * 60 + minute
             Reminder.schedule(this)
             reminderButton.text = reminderLabel()
+            showNextReminder()
         }, m / 60, m % 60, true).apply {
             setTitle("Przypomnienie dzień przed odbiorem")
+            setButton(DialogInterface.BUTTON_NEGATIVE, "Wyślij test") { _, _ ->
+                if (!Reminder.sendTest(this@MainActivity)) {
+                    if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                    }
+                    Toast.makeText(this@MainActivity, "Nie udało się. Włącz powiadomienia dla apki w ustawieniach telefonu.", Toast.LENGTH_LONG).show()
+                }
+            }
             setButton(DialogInterface.BUTTON_NEUTRAL, "Wyłącz") { _, _ ->
                 store.reminderEnabled = false
                 Reminder.schedule(this@MainActivity)
                 reminderButton.text = reminderLabel()
             }
         }.show()
+    }
+
+    private fun showNextReminder() {
+        val next = Reminder.next(this)
+        val text = if (next == null) "Brak odbiorów do przypomnienia w harmonogramie" else String.format(
+            Locale.ROOT, "Najbliższe przypomnienie: %s o %02d:%02d (odbiór %s)",
+            Dates.short(next.first.toLocalDate()), next.first.hour, next.first.minute, Dates.short(next.second.date)
+        )
+        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
     }
 
     private fun askNotificationPermission() {
