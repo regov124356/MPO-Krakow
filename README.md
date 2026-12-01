@@ -46,5 +46,5 @@ Ta sama strona działa na komputerze (Chrome, Edge, Firefox, Safari) i na Androi
 
 - **Odśwież**: pobiera harmonogram od nowa
 - **Zmień adres**: wybór innej ulicy i numeru
-- **Przypomnienie**: powiadomienie dzień przed odbiorem o wybranej godzinie (domyślnie 19:00), można wyłączyć albo wysłać testowe od razu („Wyślij test”)
+- **Przypomnienie**: powiadomienie dzień przed odbiorem o wybranej godzinie (domyślnie 19:00), można wyłączyć
 - przytrzymanie paska stanu na dole: pokazuje tekst odczytany z PDF (przydatne, gdy daty się nie wczytują)

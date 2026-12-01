@@ -52,22 +52,10 @@ object Reminder {
     fun notifyTomorrow(context: Context) {
         val tomorrow = LocalDate.now().plusDays(1)
         val pickup = Store(context).loadSchedule()?.pickups?.firstOrNull { it.date == tomorrow } ?: return
-        val types = pickup.types.joinToString(", ")
-        post(context, "Jutro odbiór śmieci", types, "$types\nWystaw pojemniki dziś wieczorem.")
-    }
-
-    fun sendTest(context: Context): Boolean {
-        val pickup = Store(context).loadSchedule()?.pickups?.firstOrNull { !it.date.isBefore(LocalDate.now()) } ?: return false
-        val types = pickup.types.joinToString(", ")
-        return post(context, "Test przypomnienia", types, "$types\nOdbiór: ${Dates.full(pickup.date)}.")
-    }
-
-    private fun post(context: Context, title: String, text: String, long: String): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return false
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        if (!manager.areNotificationsEnabled()) return false
+        ) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Przypomnienia o odbiorze", NotificationManager.IMPORTANCE_HIGH)
         )
@@ -75,18 +63,18 @@ object Reminder {
             context, 1, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val types = pickup.types.joinToString(", ")
         manager.notify(
             2,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(title)
-                .setContentText(text)
-                .setStyle(Notification.BigTextStyle().bigText(long))
+                .setContentTitle("Jutro odbiór śmieci")
+                .setContentText(types)
+                .setStyle(Notification.BigTextStyle().bigText("$types\nWystaw pojemniki dziś wieczorem."))
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build()
         )
-        return true
     }
 }
 
