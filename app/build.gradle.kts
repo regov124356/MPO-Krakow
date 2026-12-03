@@ -1,37 +1,39 @@
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import java.util.Base64
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
-val appVersion = rootProject.file("version.txt").readText().trim().toInt()
-val signingStore = layout.buildDirectory.file("signing/wywoz.p12").get().asFile.apply {
-    parentFile.mkdirs()
-    writeBytes(Base64.getMimeDecoder().decode(file("signing.b64").readText()))
-}
+val appVersionName = rootProject.file("version.txt").readText().trim()
+val appVersionParts = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(appVersionName)?.groupValues
+    ?: throw GradleException("version.txt musi mieć postać 1.2.3")
+val appVersionCode = appVersionParts[1].toInt() * 10000 + appVersionParts[2].toInt() * 100 + appVersionParts[3].toInt()
+val keystorePath = System.getenv("KEYSTORE_FILE")
+val hasKeystore = keystorePath != null && file(keystorePath).exists()
 
 android {
-    namespace = "pl.necek.wywoz"
+    namespace = "app.wywoz"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "pl.necek.wywoz"
+        applicationId = "app.wywoz"
         minSdk = 26
         targetSdk = 36
-        versionCode = appVersion
-        versionName = appVersion.toString()
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
-        getByName("debug") {
-            storeFile = signingStore
-            storePassword = "wywoz-debug"
-            keyAlias = "wywoz"
-            keyPassword = "wywoz-debug"
-            storeType = "pkcs12"
+        create("release") {
+            if (hasKeystore) {
+                storeFile = file(keystorePath!!)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS") ?: "release"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+                storeType = "pkcs12"
+            }
         }
     }
 
@@ -42,6 +44,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName(if (hasKeystore) "release" else "debug")
         }
     }
 
