@@ -26,7 +26,7 @@ Własny adres w teście na żywo: zmienne `TEST_STREET` i `TEST_NUMBER` (np. `Ro
 
 ## Aktualizacje
 
-Numer wersji jest w `version.txt`. Apka sprawdza ten plik na GitHubie przy każdym otwarciu i po „Odśwież”, a w tle raz dziennie. Gdy jest wyższy niż jej wersja, pokazuje przycisk „Zaktualizuj” i powiadomienie z linkiem do APK. Po zmianach w apce zwiększ liczbę w `version.txt`.
+Numer wersji jest w `version.txt`. Apka sprawdza ten plik na GitHubie przy każdym otwarciu i po „Odśwież”, a w tle raz dziennie. Gdy jest wyższy niż jej wersja, pokazuje okno „Nowa wersja”, przycisk „Zaktualizuj” i powiadomienie. „Aktualizuj” pobiera APK w apce (z paskiem postępu) i od razu otwiera instalator Androida. Za pierwszym razem Android poprosi o zgodę na instalowanie aplikacji z tego źródła. Po zmianach w apce zwiększ liczbę w `version.txt`.
 
 APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje instalują się na poprzednią bez odinstalowywania.
 

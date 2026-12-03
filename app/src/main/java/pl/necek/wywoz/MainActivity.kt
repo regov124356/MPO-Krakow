@@ -12,10 +12,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
@@ -24,6 +26,7 @@ import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -47,6 +50,9 @@ class MainActivity : Activity() {
     private lateinit var updateButton: Button
     private lateinit var reminderButton: Button
     private var checkingUpdate = false
+    private var downloading = false
+    private var awaitingInstall = false
+    private var offeredVersion = 0
     private var lastUpdateAttempt = 0L
     private var schedule: Schedule? = null
     private var shownNumberId: String? = null
@@ -73,6 +79,7 @@ class MainActivity : Activity() {
         store = Store(this)
         updateUiScale()
         setContentView(buildLayout())
+        if (Updates.downloadedVersion(this) <= Updates.current) Updates.apkFile(this).delete()
         runCatching { Updates.schedule(this) }
         runCatching { Reminder.schedule(this) }
     }
@@ -97,6 +104,7 @@ class MainActivity : Activity() {
         hideSystemBars()
         render()
         updateUpdateButton()
+        if (awaitingInstall && packageManager.canRequestPackageInstalls()) installUpdate()
         maybeCheckUpdate(true)
         askNotificationPermission()
         handler.removeCallbacks(tick)
@@ -157,7 +165,7 @@ class MainActivity : Activity() {
         }
         footer.addView(statusView, LinearLayout.LayoutParams(MATCH, WRAP))
         val buttons = FlowLayout(this, dp(4))
-        updateButton = flatButton("") { Updates.openDownload(this) }.apply {
+        updateButton = flatButton("") { startUpdate() }.apply {
             setTextColor(ACCENT)
             typeface = Typeface.DEFAULT_BOLD
             visibility = View.GONE
@@ -376,9 +384,81 @@ class MainActivity : Activity() {
             Updates.check(applicationContext)
             runOnUiThread {
                 checkingUpdate = false
-                if (!isDestroyed) updateUpdateButton()
+                if (!isDestroyed) {
+                    updateUpdateButton()
+                    offerUpdate()
+                }
             }
         }.start()
+    }
+
+    private fun offerUpdate() {
+        val latest = store.latestVersion
+        if (latest <= Updates.current || latest <= offeredVersion || downloading || isFinishing) return
+        offeredVersion = latest
+        AlertDialog.Builder(this)
+            .setTitle("Nowa wersja $latest")
+            .setMessage("Masz wersję ${Updates.current}. Aktualizacja pobierze się i zainstaluje.")
+            .setPositiveButton("Aktualizuj") { _, _ -> startUpdate() }
+            .setNegativeButton("Później", null)
+            .show()
+    }
+
+    private fun startUpdate() {
+        if (downloading) return
+        val cached = Updates.downloadedVersion(this)
+        if (cached > Updates.current && cached >= store.latestVersion) {
+            installUpdate()
+            return
+        }
+        downloading = true
+        val progressText = TextView(this).apply { text = "Pobieranie… 0%" }
+        val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(16), dp(24), 0)
+            addView(progressText)
+            addView(bar, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Aktualizacja do wersji ${store.latestVersion}")
+            .setView(box)
+            .setCancelable(false)
+            .show()
+        Thread {
+            val result = runCatching {
+                Updates.download(applicationContext) { p ->
+                    runOnUiThread {
+                        bar.progress = p
+                        progressText.text = "Pobieranie… $p%"
+                    }
+                }
+            }
+            runOnUiThread {
+                downloading = false
+                if (isDestroyed) return@runOnUiThread
+                dialog.dismiss()
+                result.onSuccess { installUpdate() }.onFailure { e ->
+                    AlertDialog.Builder(this)
+                        .setTitle("Nie udało się pobrać aktualizacji")
+                        .setMessage(e.message ?: e.javaClass.simpleName)
+                        .setPositiveButton("Spróbuj ponownie") { _, _ -> startUpdate() }
+                        .setNegativeButton("Zamknij", null)
+                        .show()
+                }
+            }
+        }.start()
+    }
+
+    private fun installUpdate() {
+        if (!packageManager.canRequestPackageInstalls()) {
+            awaitingInstall = true
+            Toast.makeText(this, "Zezwól na instalowanie aplikacji, potem wróć do apki", Toast.LENGTH_LONG).show()
+            runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+            return
+        }
+        awaitingInstall = false
+        runCatching { startActivity(Updates.installIntent()) }
     }
 
     private fun reminderLabel(): String {

@@ -15,6 +15,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -36,9 +38,59 @@ object Updates {
         return latest
     }
 
-    fun openDownload(context: Context) {
-        runCatching { context.startActivity(downloadIntent()) }
+    fun apkFile(context: Context) = File(context.cacheDir, "update.apk")
+
+    fun downloadedVersion(context: Context): Int {
+        val file = apkFile(context)
+        if (!file.exists()) return 0
+        val info = context.packageManager.getPackageArchiveInfo(file.path, 0) ?: return 0
+        @Suppress("DEPRECATION")
+        return if (Build.VERSION.SDK_INT >= 28) info.longVersionCode.toInt() else info.versionCode
     }
+
+    fun download(context: Context, onProgress: (Int) -> Unit) {
+        val tmp = File(context.cacheDir, "update.part")
+        val c = URL(APK_URL).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 20_000
+            c.readTimeout = 60_000
+            c.useCaches = false
+            if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
+            val total = c.contentLengthLong
+            c.inputStream.use { input ->
+                tmp.outputStream().use { out ->
+                    val buf = ByteArray(64 * 1024)
+                    var read = 0L
+                    var shown = -1
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        read += n
+                        val p = if (total > 0) (read * 100 / total).toInt() else 0
+                        if (p != shown) {
+                            shown = p
+                            onProgress(p)
+                        }
+                    }
+                }
+            }
+        } finally {
+            c.disconnect()
+        }
+        val file = apkFile(context)
+        file.delete()
+        if (!tmp.renameTo(file)) throw IOException("Nie udało się zapisać pliku")
+        if (downloadedVersion(context) <= current) {
+            file.delete()
+            throw IOException("Nowa wersja jeszcze się buduje. Spróbuj za kilka minut.")
+        }
+    }
+
+    fun installIntent(): Intent =
+        Intent(Intent.ACTION_VIEW)
+            .setDataAndType(Uri.parse("content://${ApkProvider.AUTHORITY}/update.apk"), "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun schedule(context: Context) {
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
@@ -51,9 +103,6 @@ object Updates {
                 .build()
         )
     }
-
-    private fun downloadIntent() =
-        Intent(Intent.ACTION_VIEW, Uri.parse(APK_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     private fun fetchLatest(): Int {
         val c = URL(VERSION_URL).openConnection() as HttpURLConnection
@@ -77,14 +126,15 @@ object Updates {
             NotificationChannel(CHANNEL, "Aktualizacje", NotificationManager.IMPORTANCE_DEFAULT)
         )
         val pending = PendingIntent.getActivity(
-            context, 0, downloadIntent(), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         manager.notify(
             1,
             Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Dostępna nowa wersja")
-                .setContentText("Wywóz śmieci, wersja $latest. Dotknij, aby pobrać.")
+                .setContentText("Wywóz śmieci, wersja $latest. Dotknij, aby zaktualizować.")
                 .setContentIntent(pending)
                 .setAutoCancel(true)
                 .build()
