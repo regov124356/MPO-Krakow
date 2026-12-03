@@ -41,7 +41,7 @@
 
         <provider
             android:name=".ApkProvider"
-            android:authorities="pl.necek.wywoz.apk"
+            android:authorities="app.wywoz.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
 
