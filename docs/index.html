@@ -11,7 +11,7 @@
 <title>Wywóz śmieci</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABs0lEQVR42u3dwQ2CQBCG0R9jPdgEFGJjWAhV0JF3w4EEou7se2djovkyq6PiMC5TYM/NU4A4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcSAOEAfiQByIA3EgDsSBOBAH4gBxIA5OuPfzULfnesn9PF6zyYFjBcSBOBAH4uCHhnGZPAukzJ7jqo3FlzW3IHGsIA7EgTgQB+JAHIiD2JBiciAOSMHvkP7tRy2tf9vU5EAciANxII6WX/cV+O2TyYE4iN/KHpvwH6uR8zcwOXCsgDgQB+JAHIij7XVkjUtDmRyIA3EgDsSBOBAH4kAciCOWpOn1yvkmB+JAHIgDcSAOxIE4EAfiiCVpev1jUZMDcSAOxIE4EAdxYfx0cDVjb2VxrCCOWJI6U0wOxIE4EAfiIJZgmByIA3EgDhAH4kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB5W8AdZiJnpygghXAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABs0lEQVR42u3dwQ2CQBCG0R9jPdgEFGJjWAhV0JF3w4EEou7se2djovkyq6PiMC5TYM/NU4A4EAfiQByIA3EgDsSBOBAHiANxIA7EgTgQB+JAHIgDcYA4EAfiQByIA3EgDsSBOBAH4gBxIA5OuPfzULfnesn9PF6zyYFjBcSBOBAH4uCHhnGZPAukzJ7jqo3FlzW3IHGsIA7EgTgQB+JAHIiD2JBiciAOSMHvkP7tRy2tf9vU5EAciANxII6WX/cV+O2TyYE4iN/KHpvwH6uR8zcwOXCsgDgQB+JAHIij7XVkjUtDmRyIA3EgDsSBOBAH4kAciCOWpOn1yvkmB+JAHIgDcSAOxIE4EAfiiCVpev1jUZMDcSAOxIE4EAdxYfx0cDVjb2VxrCCOWJI6U0wOxIE4EAfiIJZgmByIA3EgDhAH4kAciANxIA7EgTgQB+IAcSAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB5W8AdZiJnpygghXAAAAAElFTkSuQmCC">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -38,6 +38,20 @@
   <p id="setup-status" class="muted"></p>
   <button id="save" class="primary" type="button" disabled>Zapisz</button>
   <button id="cancel" type="button">Anuluj</button>
+</section>
+<section id="install" hidden>
+  <div class="sheet">
+    <h1>Dodaj do ekranu</h1>
+    <p class="muted">Z ikony na ekranie początkowym harmonogram otwiera się jak zwykła apka, na pełnym ekranie i także bez internetu.</p>
+    <ol>
+      <li>Dotknij <b>Udostępnij</b> (kwadrat ze strzałką) przy pasku adresu albo w menu ⋯</li>
+      <li>Wybierz <b>Do ekranu początkowego</b></li>
+      <li>Dotknij <b>Dodaj</b></li>
+    </ol>
+    <p class="muted">W apce z ekranu wybierz adres jeszcze raz, to osobne okno od Safari.</p>
+    <label class="check"><input type="checkbox" id="install-off"> Nie pokazuj więcej</label>
+    <button id="install-ok" class="primary" type="button">OK</button>
+  </div>
 </section>
 <script type="module" src="app.js"></script>
 </body>
