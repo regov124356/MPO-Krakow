@@ -269,6 +269,58 @@ button.primary {
   margin-top: 0.25rem;
 }
 
+#install {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 1rem calc(1rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(1rem + env(safe-area-inset-left));
+}
+
+#install[hidden] {
+  display: none;
+}
+
+#install .sheet {
+  width: 100%;
+  max-width: 30rem;
+  background: var(--card);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+}
+
+#install h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+#install ol {
+  margin: 1rem 0;
+  padding-left: 1.4rem;
+  line-height: 1.5;
+}
+
+#install li + li {
+  margin-top: 0.4rem;
+}
+
+#install .check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.25rem;
+  cursor: pointer;
+}
+
+#install .check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 @media (hover: hover) {
   button:hover:not(:disabled) {
     color: var(--accent);
