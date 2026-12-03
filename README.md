@@ -14,21 +14,25 @@ PDF jest zamieniany na tekst (pdfbox-android) i parsowany (`ScheduleParser.kt`).
 
 ## Budowanie
 
-**Android Studio:** File > Open > ten folder, poczekaj na synchronizację Gradle, potem Build > Build App Bundle(s) / APK(s) > Build APK(s). Plik: `app/build/outputs/apk/debug/app-debug.apk`.
+**Android Studio:** File > Open > ten folder, poczekaj na synchronizację Gradle, potem Build > Build App Bundle(s) / APK(s) > Build APK(s).
 
-**GitHub:** workflow `.github/workflows/build.yml` buduje APK przy każdym pushu i publikuje go jako release `apk`. Na tablecie wystarczy otworzyć:
+**GitHub:** workflow `.github/workflows/build.yml` przy każdym pushu buduje APK i uruchamia testy. Osobny krok pobiera prawdziwy harmonogram dla testowego adresu (zmienne `TEST_STREET` i `TEST_NUMBER`, np. `Romanowicza` i `1 DM`), wynik jest w logu akcji.
 
-https://github.com/regov124356/MPO-Krakow/releases/download/apk/wywoz.apk
+Najnowsze APK: [Releases](https://github.com/regov124356/MPO-Krakow/releases/latest)
 
-Przy pierwszym buildzie workflow sam dodaje Gradle wrapper do repo. Dodatkowo pobiera prawdziwy harmonogram dla testowego adresu, a wynik (tekst PDF i odczytane terminy) trafia do opisu release'u. Gdy build się wywali, log ląduje w release `build-log`.
+## Wydanie nowej wersji
 
-Własny adres w teście na żywo: zmienne `TEST_STREET` i `TEST_NUMBER` (np. `Romanowicza` i `1 DM`).
+1. Zmień numer w `version.txt` (postać `1.2.3`).
+2. Dopisz sekcję `## 1.2.3` z listą zmian na górze `CHANGELOG.md`.
+3. Wypchnij na `main`.
+
+Gdy wydania `v1.2.3` jeszcze nie ma, workflow buduje podpisane APK i publikuje wydanie „Wywóz śmieci 1.2.3” z plikiem `WywozSmieci-1.2.3.apk` i listą zmian z `CHANGELOG.md`.
+
+Podpis APK: sekrety `KEYSTORE_B64` (plik PKCS12 w base64, alias `release`) i `KEYSTORE_PASSWORD` w Settings, Secrets and variables, Actions. Kolejne wersje instalują się na poprzednią bez odinstalowywania.
 
 ## Aktualizacje
 
-Numer wersji jest w `version.txt`. Apka sprawdza ten plik na GitHubie przy każdym otwarciu i po „Odśwież”, a w tle raz dziennie. Gdy jest wyższy niż jej wersja, pokazuje okno „Nowa wersja”, przycisk „Zaktualizuj” i powiadomienie. „Aktualizuj” pobiera APK w apce (z paskiem postępu) i od razu otwiera instalator Androida. Za pierwszym razem Android poprosi o zgodę na instalowanie aplikacji z tego źródła. Po zmianach w apce zwiększ liczbę w `version.txt`.
-
-APK jest podpisywany stałym kluczem z `app/signing.b64`, więc kolejne wersje instalują się na poprzednią bez odinstalowywania.
+Apka sprawdza najnowsze wydanie przez API GitHuba przy każdym otwarciu i po „Odśwież”, a w tle raz dziennie. Gdy jest nowsze, pokazuje okno „Nowa wersja” z listą zmian, przyciski „Aktualizuj” i „Później” oraz powiadomienie. „Aktualizuj” pobiera APK w apce (z paskiem postępu) i od razu otwiera instalator Androida. Za pierwszym razem Android poprosi o zgodę na instalowanie aplikacji z tego źródła.
 
 ## Instalacja na tablecie
 
@@ -38,7 +42,7 @@ Skopiuj APK na tablet, otwórz go i zezwól na instalację z nieznanych źróde�
 
 Folder `docs/` to ta sama apka jako strona internetowa, publikowana przez GitHub Pages: https://regov124356.github.io/MPO-Krakow/
 
-Na iPhonie otwórz ją w Safari, potem Udostępnij > Do ekranu początkowego. Działa na pełnym ekranie, z ikoną, także offline (z zapisanym harmonogramem). Aktualizuje się sama. PDF jest odczytywany przez pdf.js ładowany z jsDelivr.
+Na iPhonie otwórz ją w Safari, potem Udostępnij > Do ekranu początkowego (strona sama to podpowiada, dopóki nie zaznaczysz „Nie pokazuj więcej”). Działa na pełnym ekranie, z ikoną, także offline (z zapisanym harmonogramem). Aktualizuje się sama. PDF jest odczytywany przez pdf.js ładowany z jsDelivr.
 
 Ta sama strona działa na komputerze (Chrome, Edge, Firefox, Safari) i na Androidzie w przeglądarce. Układ dopasowuje się do ekranu: telefon, tablet, monitor, pion i poziom.
 
