@@ -297,6 +297,7 @@ function save() {
   state.lastAttempt = 0;
   $('setup').hidden = true;
   render();
+  maybeInstallTip();
 }
 
 let wakeLock = null;
@@ -324,8 +325,22 @@ document.addEventListener('visibilitychange', () => {
   tick();
 });
 
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+
+function maybeInstallTip() {
+  if (!isIos || isStandalone || storage.get('installTipOff') || !$('setup').hidden) return;
+  $('install').hidden = false;
+}
+
+$('install-ok').addEventListener('click', () => {
+  if ($('install-off').checked) storage.set('installTipOff', true);
+  $('install').hidden = true;
+});
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 render();
 keepAwake();
 setInterval(tick, 30000);
 if (!storage.get('address')) openSetup();
+else maybeInstallTip();
